@@ -1,7 +1,6 @@
 prepend:
   - 'IP-CIDR,31.56.228.0/24,PROXY'
   - 'DOMAIN-SUFFIX,packagist.org,PROXY'
-  - 'DOMAIN-SUFFIX,tvhost4.com,DIRECT'
   - 'DOMAIN-REGEX,cdn.*.org,PROXY'
   - 'DOMAIN-SUFFIX,winscp.net,PROXY'
   - 'DOMAIN-SUFFIX,squarecdn.com,PROXY'

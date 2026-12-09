@@ -1,7 +1,5 @@
-import { execFile } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { promisify } from "node:util";
 import {
   detectPolicy,
   loadProfiles,
@@ -15,8 +13,7 @@ import {
   VPN_RULES_FILE,
   writeEnhancement,
 } from "./clash-verge.mjs";
-
-const execFileAsync = promisify(execFile);
+import { hiddifySectionsFromClash, writeHiddifyRulesFromSections } from "./hiddify-rules.mjs";
 
 // First match wins. Checked against proxy-group names of each profile.
 const POLICY_PATTERNS = [/VPN/i, /^PROXY$/i];
@@ -65,25 +62,4 @@ for (const entry of REPO_FILES) {
   console.log(`${entry.file} <- ${match.policy}`);
 }
 
-const date = new Date().toLocaleDateString("sv-SE");
-const message = `Settings ${date}`;
-await execFileAsync("git", ["add", "--", PROXY_RULES_FILE, VPN_RULES_FILE, "scripts"], {
-  cwd: root,
-  windowsHide: true,
-});
-const staged = await execFileAsync("git", ["diff", "--cached", "--quiet"], {
-  cwd: root,
-  windowsHide: true,
-}).then(
-  () => false,
-  (error) => {
-    if (error.code === 1) return true;
-    throw error;
-  },
-);
-if (!staged) {
-  console.log("Nothing to commit");
-} else {
-  await execFileAsync("git", ["commit", "-m", message], { cwd: root, windowsHide: true });
-  console.log(`Committed: ${message}`);
-}
+await writeHiddifyRulesFromSections(root, hiddifySectionsFromClash(source.sections), "PROXY");

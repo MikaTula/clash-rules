@@ -1,7 +1,6 @@
 prepend:
   - 'IP-CIDR,31.56.228.0/24,Quattro VPN'
   - 'DOMAIN-SUFFIX,packagist.org,Quattro VPN'
-  - 'DOMAIN-SUFFIX,tvhost4.com,DIRECT'
   - 'DOMAIN-REGEX,cdn.*.org,Quattro VPN'
   - 'DOMAIN-SUFFIX,winscp.net,Quattro VPN'
   - 'DOMAIN-SUFFIX,squarecdn.com,Quattro VPN'
