@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -6,20 +7,62 @@ import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
 
-export const VERGE_DIR = path.join(
-  process.env.APPDATA ?? "",
-  "io.github.clash-verge-rev.clash-verge-rev",
-);
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
+function expandEnv(value) {
+  return value.replace(/%([^%]+)%|\$\{([^}]+)\}|\$([A-Za-z_][A-Za-z0-9_]*)/g, (_, percent, braced, bare) => {
+    const name = percent || braced || bare;
+    return process.env[name] ?? "";
+  });
+}
+
+function loadEnv(file) {
+  let text;
+  try {
+    text = readFileSync(file, "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") {
+      throw new Error(`Missing ${file}. Copy .env.example to .env and set the paths.`);
+    }
+    throw error;
+  }
+  for (const line of text.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const eq = trimmed.indexOf("=");
+    if (eq <= 0) continue;
+    const key = trimmed.slice(0, eq).trim();
+    let value = trimmed.slice(eq + 1).trim();
+    if (
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
+    ) {
+      value = value.slice(1, -1);
+    }
+    if (!process.env[key]) process.env[key] = expandEnv(value);
+  }
+}
+
+function requireEnv(name) {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} is not set in .env`);
+  return value;
+}
+
+loadEnv(path.join(ROOT, ".env"));
+
+export function repoRoot() {
+  return ROOT;
+}
+
+export const VERGE_DIR = requireEnv("CLASH_VERGE_DIR");
+export const PROXY_RULES_FILE = requireEnv("PROXY_RULES_FILE");
+export const VPN_RULES_FILE = requireEnv("VPN_RULES_FILE");
 export const PROFILES_YAML = path.join(VERGE_DIR, "profiles.yaml");
 export const VERGE_YAML = path.join(VERGE_DIR, "verge.yaml");
 export const PROFILES_DIR = path.join(VERGE_DIR, "profiles");
 
 const TELEGRAM_CIDR_URL = "https://core.telegram.org/resources/cidr.txt";
-
-export function repoRoot() {
-  return path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-}
 
 function unquote(value) {
   const trimmed = value.trim();

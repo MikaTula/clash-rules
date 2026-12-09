@@ -7,10 +7,12 @@ import {
   loadProfiles,
   pickPolicy,
   proxyGroupNames,
+  PROXY_RULES_FILE,
   readEnhancement,
   repoRoot,
   retargetSections,
   rulesPath,
+  VPN_RULES_FILE,
   writeEnhancement,
 } from "./clash-verge.mjs";
 
@@ -20,8 +22,8 @@ const execFileAsync = promisify(execFile);
 const POLICY_PATTERNS = [/VPN/i, /^PROXY$/i];
 
 const REPO_FILES = [
-  { file: "clash-q.yaml", pattern: /VPN/i },
-  { file: "clash.yaml", pattern: /^PROXY$/i },
+  { file: VPN_RULES_FILE, pattern: /VPN/i },
+  { file: PROXY_RULES_FILE, pattern: /^PROXY$/i },
 ];
 
 const root = repoRoot();
@@ -65,7 +67,7 @@ for (const entry of REPO_FILES) {
 
 const date = new Date().toLocaleDateString("sv-SE");
 const message = `Settings ${date}`;
-await execFileAsync("git", ["add", "--", "clash.yaml", "clash-q.yaml", "scripts"], {
+await execFileAsync("git", ["add", "--", PROXY_RULES_FILE, VPN_RULES_FILE, "scripts"], {
   cwd: root,
   windowsHide: true,
 });
