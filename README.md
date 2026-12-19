@@ -31,3 +31,7 @@ Group-name patterns live in `POLICY_PATTERNS` at the top of `scripts/sync-profil
 From Explorer (Windows): double-click `scripts/run-all.bat` — it runs `update-telegram.mjs`, then `sync-profiles.mjs`, and pauses so you can read the output.
 
 From Git Bash or WSL: `bash scripts/run-all.sh` (or `chmod +x scripts/run-all.sh` and run it directly).
+
+## DNS fix
+
+`DNS-FIX.md` (Russian) describes, step by step, how the Clash Verge DNS setup is configured and how to re-apply it if DNS stops working again: DNS override, `dns_config.yaml`, `sniffer` in the global Merge, the DNS IP rules and the YouTube domain rules.

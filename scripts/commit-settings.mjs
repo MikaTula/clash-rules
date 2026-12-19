@@ -5,7 +5,7 @@ import { PROXY_RULES_FILE, repoRoot, VPN_RULES_FILE } from "./clash-verge.mjs";
 
 const execFileAsync = promisify(execFile);
 
-const REPO_META = ["README.md", ".env.example", ".gitignore"];
+const REPO_META = ["README.md", "DNS-FIX.md", ".env.example", ".gitignore"];
 
 const root = repoRoot();
 const hiddify = hiddifyOutputFiles();
